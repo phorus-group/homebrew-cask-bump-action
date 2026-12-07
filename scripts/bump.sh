@@ -2,6 +2,10 @@
 set -euo pipefail
 
 cask="$CASK_FILE"
+if [ ! -f "$cask" ]; then
+  echo "$cask does not exist" >&2
+  exit 1
+fi
 case "$VERSION" in
   *[!0-9A-Za-z.,_-]*|"") echo "version '$VERSION' has characters a cask version does not take" >&2; exit 1 ;;
 esac
