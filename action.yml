@@ -1,0 +1,73 @@
+name: Homebrew Cask Bump Action
+description: A GitHub Action to open a pull request with a new version and SHA-256 of a cask in a Homebrew tap
+
+inputs:
+  tap-repository:
+    description: "The tap repository, such as tannin-app/homebrew-tap"
+    required: true
+  cask:
+    description: "Name of the cask, the file Casks/<cask>.rb"
+    required: true
+  version:
+    description: "New version of the cask"
+    required: true
+  sha256:
+    description: "SHA-256 of the new download"
+    required: true
+  token:
+    description: "Token that can push branches and open pull requests in the tap"
+    required: true
+  auto-merge:
+    description: "Turn on auto-merge for the pull request"
+    required: false
+    default: "true"
+
+outputs:
+  pull-request-url:
+    description: "URL of the pull request"
+    value: ${{ steps.pr.outputs.url }}
+
+runs:
+  using: composite
+  steps:
+    - name: "Check out the tap"
+      uses: actions/checkout@v4
+      with:
+        repository: ${{ inputs.tap-repository }}
+        token: ${{ inputs.token }}
+        path: .homebrew-tap
+
+    - name: "Write the version and SHA-256"
+      shell: bash
+      env:
+        CASK_FILE: .homebrew-tap/Casks/${{ inputs.cask }}.rb
+        VERSION: ${{ inputs.version }}
+        SHA256: ${{ inputs.sha256 }}
+      run: '"$GITHUB_ACTION_PATH/scripts/bump.sh"'
+
+    - name: "Open the pull request"
+      id: pr
+      shell: bash
+      working-directory: .homebrew-tap
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        CASK: ${{ inputs.cask }}
+        VERSION: ${{ inputs.version }}
+        AUTO_MERGE: ${{ inputs.auto-merge }}
+      run: |
+        branch="bump/$CASK-$VERSION"
+        title="Update $CASK to $VERSION"
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git switch -c "$branch"
+        git commit -am "$title"
+        git push origin "$branch"
+        url="$(gh pr create --title "$title" --body "" --head "$branch")"
+        echo "url=$url" >> "$GITHUB_OUTPUT"
+        if [ "$AUTO_MERGE" = true ]; then
+          gh pr merge "$url" --auto --squash
+        fi
+        echo "## Homebrew cask bump" >> "$GITHUB_STEP_SUMMARY"
+        echo "| Cask | Version | Pull request |" >> "$GITHUB_STEP_SUMMARY"
+        echo "| --- | --- | --- |" >> "$GITHUB_STEP_SUMMARY"
+        echo "| $CASK | $VERSION | $url |" >> "$GITHUB_STEP_SUMMARY"
