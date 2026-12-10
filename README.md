@@ -32,8 +32,8 @@ GitHub Action that opens a pull request in a Homebrew tap with the new version a
 ```yaml
 - uses: phorus-group/homebrew-cask-bump-action@main
   with:
-    tap-repository: phorus-group/homebrew-tap
-    cask: tannin
+    tap-repository: owner/homebrew-tap
+    cask: myapp
     version: ${{ steps.version.outputs.version }}
     sha256: ${{ steps.dmg.outputs.sha256 }}
     token: ${{ secrets.HOMEBREW_TAP_TOKEN }}
