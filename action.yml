@@ -3,7 +3,7 @@ description: A GitHub Action to open a pull request with a new version and SHA-2
 
 inputs:
   tap-repository:
-    description: "The tap repository, such as phorus-group/homebrew-tap"
+    description: "The tap repository, such as owner/homebrew-tap"
     required: true
   cask:
     description: "Name of the cask, the file Casks/<cask>.rb"
