@@ -8,24 +8,12 @@ GitHub Action that opens a pull request in a Homebrew tap with the new version a
 
 ## Table of contents
 
-- [What this action does](#what-this-action-does)
 - [Usage](#usage)
 - [Inputs](#inputs)
 - [Outputs](#outputs)
 - [Building and contributing](#building-and-contributing)
 
 ---
-
-## What this action does
-
-- Checks out `tap-repository` with `token`.
-- Writes `version` and `sha256` into the `version` and `sha256` lines of `Casks/<cask>.rb`. It
-  stops when the cask has not exactly one of each line, when the version has a character outside
-  letters, digits and `.,_-`, or when the SHA-256 is not 64 lowercase hex characters.
-- Pushes the branch `bump/<cask>-<version>` and opens a pull request titled
-  `Update <cask> to <version>`.
-- With `auto-merge: true`, turns on auto-merge, which squashes and merges the pull request once the
-  required checks of the tap pass.
 
 ## Usage
 
@@ -58,7 +46,7 @@ GitHub Action that opens a pull request in a Homebrew tap with the new version a
 
 ## Building and contributing
 
-`tests/run.sh` runs the bump script on the fixture cask in `tests/fixture`.
+Run the tests with `tests/run.sh`.
 
 ## Authors and acknowledgment
 
